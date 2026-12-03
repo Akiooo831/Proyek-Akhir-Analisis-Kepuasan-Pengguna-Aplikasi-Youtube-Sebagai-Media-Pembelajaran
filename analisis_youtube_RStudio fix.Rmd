@@ -1,10 +1,6 @@
 ---
 title: "Analisis Proyek Statistika: YouTube sebagai Media Pembelajaran"
-author: "- Test
-- Also
-- If
-- Else
-- While"
+author: "Kelompok 6"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
 output:
   html_document:
