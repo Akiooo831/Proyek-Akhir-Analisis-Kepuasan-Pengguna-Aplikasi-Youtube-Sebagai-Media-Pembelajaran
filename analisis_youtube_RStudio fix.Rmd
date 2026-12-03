@@ -1,7 +1,12 @@
 ---
 title: "Analisis Proyek Statistika: YouTube sebagai Media Pembelajaran"
-author: "Kelompok 6"
-date: "`r format(Sys.Date(), '%d %B %Y')`"
+author: 
+  - "Anggota Kelompok:"
+  - "- Cik Mochammad Isra Islami Pasha 3337260084"
+  - "- Muhammad Fauzan Abid 3337260096"
+  - "- Muhammad Revanza Iqbal 3337260070"
+  - "- Arman Fahlana Yusuf 3337260113"
+  - "- Ikbal Maulana Alyani 3337260161"
 output:
   html_document:
     toc: true
