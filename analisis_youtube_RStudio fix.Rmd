@@ -1,0 +1,193 @@
+---
+title: "Analisis Proyek Statistika: YouTube sebagai Media Pembelajaran"
+author: "- Test
+- Also
+- If
+- Else
+- While"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    df_print: paged
+params:
+  file_csv: "data_youtube_bersih.csv"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.align = "center")
+```
+
+
+# Paket
+
+```{r paket}
+packages <- c("readr", "dplyr", "tidyr", "ggplot2", "car", "lmtest", "sandwich")
+new_packages <- packages[!(packages %in% installed.packages()[, "Package"])]
+if (length(new_packages)) install.packages(new_packages, repos = "https://cloud.r-project.org")
+invisible(lapply(packages, library, character.only = TRUE))
+```
+
+# Impor Data
+
+Pemetaan skala Likert: STS = 1, TS = 2, Netral = 3, Setuju = 4, SS = 5.
+
+```{r impor}
+raw <- read_csv(params$file_csv, show_col_types = FALSE)
+
+likert_map <- c(
+  "Sangat Tidak Setuju" = 1,
+  "Tidak Setuju" = 2,
+  "Netral" = 3,
+  "Setuju" = 4,
+  "Sangat Setuju" = 5
+)
+
+if (all(c("X1", "X2", "X3", "Y") %in% names(raw))) {
+  # Data sudah bersih: kolom X1, X2, X3, Y berisi skor angka
+  data <- as.data.frame(raw[, c("X1", "X2", "X3", "Y")])
+  data[] <- lapply(data, as.numeric)
+} else {
+  # Ekspor mentah Google Forms: respons kuesioner pada kolom 4 sampai 7
+  responses <- raw[, 4:7]
+  data <- as.data.frame(lapply(responses, function(x) unname(likert_map[as.character(x)])))
+  names(data) <- c("X1", "X2", "X3", "Y")
+}
+
+# Pastikan semua respons valid (skor 1 sampai 5, tanpa data kosong)
+if (anyNA(data) || any(data < 1 | data > 5)) {
+  stop("Ada respons kosong atau nilai di luar skala 1-5. Periksa data sumber.")
+}
+```
+
+# Pemeriksaan Data
+
+```{r pemeriksaan}
+cat("Jumlah responden:", nrow(data), "\n")
+cat("Jumlah data kosong:", sum(is.na(data)), "\n")
+cat("Jumlah baris duplikat pada empat variabel:", sum(duplicated(data)), "\n")
+cat("\nStruktur data:\n")
+str(data)
+```
+
+# Statistik Deskriptif
+
+```{r deskriptif}
+deskriptif <- data.frame(
+  Variabel = names(data),
+  N = sapply(data, function(x) sum(!is.na(x))),
+  Mean = sapply(data, mean, na.rm = TRUE),
+  SD = sapply(data, sd, na.rm = TRUE),
+  Minimum = sapply(data, min, na.rm = TRUE),
+  Maksimum = sapply(data, max, na.rm = TRUE)
+)
+knitr::kable(deskriptif, digits = 3, row.names = FALSE)
+```
+
+## Frekuensi Jawaban per Variabel
+
+```{r frekuensi}
+label_likert <- c("STS", "TS", "Netral", "Setuju", "SS")
+frekuensi <- sapply(data, function(x) table(factor(x, levels = 1:5)))
+rownames(frekuensi) <- label_likert
+knitr::kable(frekuensi, caption = "Frekuensi jawaban (baris = kategori, kolom = variabel)")
+```
+
+# Visualisasi Distribusi
+
+```{r visualisasi, fig.width=7, fig.height=5}
+data_long <- tidyr::pivot_longer(data, cols = everything(),
+                                 names_to = "Variabel", values_to = "Skor")
+ggplot(data_long, aes(x = factor(Skor, levels = 1:5))) +
+  geom_bar() +
+  facet_wrap(~Variabel) +
+  labs(title = "Distribusi Jawaban Skala Likert",
+       x = "Skor Likert (1 = STS sampai 5 = SS)", y = "Frekuensi") +
+  theme_minimal()
+```
+
+# Korelasi Pearson
+
+Interpretasikan secara hati-hati karena data Likert bersifat ordinal.
+
+```{r korelasi}
+knitr::kable(round(cor(data), 3))
+```
+
+# Regresi Linear Berganda
+
+```{r regresi}
+model <- lm(Y ~ X1 + X2 + X3, data = data)
+summary(model)
+```
+
+## Uji F (Pengaruh Simultan)
+
+```{r anova}
+anova(model)
+```
+
+## Koefisien dan Interval Kepercayaan 95%
+
+```{r confint}
+confint(model)
+```
+
+## Koefisien dengan Standard Error Robust HC1
+
+Karena uji Breusch-Pagan dapat mendeteksi heteroskedastisitas, standard error
+robust HC1 ditampilkan sebagai pembanding.
+
+```{r robust}
+coeftest(model, vcov. = vcovHC(model, type = "HC1"))
+```
+
+# Pemeriksaan Asumsi Model
+
+## Uji Normalitas Residual (Shapiro-Wilk)
+
+```{r shapiro}
+shapiro.test(residuals(model))
+```
+
+## Uji Heteroskedastisitas (Breusch-Pagan)
+
+```{r bp}
+bptest(model)
+```
+
+## Multikolinearitas (VIF)
+
+```{r vif}
+vif(model)
+```
+
+> Uji Breusch-Godfrey biasanya untuk residual berurutan menurut waktu. Karena
+> survei ini merupakan data potong lintang, uji ini tidak menjadi pemeriksaan
+> utama dan urutan baris responden tidak boleh dianggap runtut waktu.
+
+# Diagnostik Grafis
+
+```{r diagnostik, fig.width=8, fig.height=8}
+par(mfrow = c(2, 2))
+plot(model)
+par(mfrow = c(1, 1))
+```
+
+# Simpan Hasil
+
+```{r simpan}
+write_csv(as.data.frame(data), "data_youtube_bersih_X1_X2_X3_Y.csv")
+capture.output(summary(model), file = "ringkasan_regresi_youtube.txt")
+```
+
+# Catatan Metodologis
+
+Setiap variabel X1, X2, X3, dan Y hanya diukur dengan **satu** butir pertanyaan.
+Karena itu, Cronbach's alpha/reliabilitas skala dan validitas konstruk berbasis
+beberapa butir tidak dapat dihitung secara layak dari data ini. Untuk analisis
+skala yang lebih kuat, gunakan beberapa pertanyaan untuk setiap konstruk
+(misalnya 3 butir per X dan 3 butir untuk Y).
