@@ -6,11 +6,11 @@ Universitas Sultan Ageng Tirtayasa
 
 ## ** Anggota Kelompok
  <ul>
-   <li>Cik Mochammad Isra Islami Pasha - 3337260084<li>
-   <li>Muhammad Fauzan Abid - 3337260096<li>
-   <li>Muhammad Revanza Iqbal - 3337260070<li>
-   <li>Arman Fahlana Yusuf - 3337260113<li>
-   <li>Ikbal Maulana Alyani - 3337260161<li>
+   <li>Cik Mochammad Isra Islami Pasha - 3337260084</li>
+   <li>Muhammad Fauzan Abid - 3337260096</li>
+   <li>Muhammad Revanza Iqbal - 3337260070</li>
+   <li>Arman Fahlana Yusuf - 3337260113</li>
+   <li>Ikbal Maulana Alyani - 3337260161</li>
  </ul>
 
  ## ** Isi Repositori
