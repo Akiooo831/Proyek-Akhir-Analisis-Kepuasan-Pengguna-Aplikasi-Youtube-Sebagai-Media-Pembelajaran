@@ -17,5 +17,6 @@ Universitas Sultan Ageng Tirtayasa
  <ol>
    <li>Survei Kepuasan Mahasiswa terhadap Penggunaan YouTube Sebagai Media Pembelajaran.csv</li>
    <li>data_youtube_bersih_X1_X2_X3_Y.csv</li>
+   <li>analisis_youtube_RStudio fix.Rmd & analisis_youtube_RStudio fix.html</li>
  </ol>
 
