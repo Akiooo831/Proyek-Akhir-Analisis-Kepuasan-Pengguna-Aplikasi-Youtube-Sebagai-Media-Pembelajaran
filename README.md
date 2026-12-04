@@ -1,1 +1,21 @@
-Kuesioner Penelitian: https://forms.gle/dasNiTcVwmMZpD337
+# ** Analisis Kepuasan Pengguna Aplikasi Youtube Sebagai Media Pembelajaran Mahasiswa Teknik UNTIRTA
+
+** Proyek Akhir Mata Kuliah Statistika
+Program Studi Informatika - Fakultas Teknik
+Universitas Sultan Ageng Tirtayasa
+
+## ** Anggota Kelompok
+ <ul>
+   <li>Cik Mochammad Isra Islami Pasha - 3337260084<li>
+   <li>Muhammad Fauzan Abid - 3337260096<li>
+   <li>Muhammad Revanza Iqbal - 3337260070<li>
+   <li>Arman Fahlana Yusuf - 3337260113<li>
+   <li>Ikbal Maulana Alyani - 3337260161<li>
+ </ul>
+
+ ## ** Isi Repositori
+ <ol>
+   <li>Survei Kepuasan Mahasiswa terhadap Penggunaan YouTube Sebagai Media Pembelajaran.csv</li>
+   <li>Survei Kepuasan Mahasiswa terhadap Penggunaan YouTube Sebagai Media Pembelajaran.csv</li>
+ </ol>
+
